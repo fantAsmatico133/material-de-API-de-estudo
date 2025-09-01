@@ -1,0 +1,83 @@
+import express, { Request, Response } from "express";
+import cors from "cors";
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+interface Pokemon {
+    id: number,
+    nome: string,
+    tipo: string
+};
+
+const pokemons: Pokemon[] = [
+    { id: 1, nome: "Pikachumbo", tipo: "Elétrico" },
+    { id: 2, nome: "Charmano", tipo: "Fogo" },
+    { id: 3, nome: "Bulbassalto", tipo: "Planta" },
+    { id: 4, nome: "Ratatatatatata", tipo: "Normal" },
+    { id: 5, nome: "Alakasamba", tipo: "Psiquíco" },
+]
+
+app.get("/pokemons", (req: Request, res: Response) => {
+    res.status(200).json(pokemons);
+});
+
+app.get("/pokemons/:id", (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    let pokemon;
+    for (let i = 0; i < pokemons.length; i++) {
+        if (pokemons[i]!.id === id) {
+            pokemon = pokemons[i];
+        }
+    }
+    res.status(200).json(pokemon);
+});
+
+app.post("/pokemons", (req: Request, res: Response) => {
+    // body -> id, nome e tipo
+    const {id, nome, tipo} = req.body;
+    let pokemonNovo:Pokemon ={
+        id: id,
+        nome: nome,
+        tipo: tipo
+    }
+    pokemons.push(pokemonNovo);
+    res.status(201).send("Pokemon criado");
+});
+
+
+app.delete("/pokemons/:id", (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    const index = pokemons.findIndex(p => p.id === id);
+    if(index === -1){
+        return res.status(404).send("pokemon não encontrado");
+    }
+    pokemons.splice(index, 1)
+    res.status(200).send("pokemon deletado");
+});
+
+app.put("/pokemons/:id", (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    const{ nome, tipo } = req.body;
+    const index = pokemons.findIndex(p => p.id === id);
+    if(index === -1){
+        return res.status(404).send("pokemon não encontrado");
+    }
+    pokemons[index] = { id, nome, tipo };
+    res.status(200).json(pokemons[index]);
+});
+
+app.patch("/pokemons/:id", (req:Request, res:Response) =>{
+    const id = Number(req.params.id);
+    const{ nome, tipo} = req.body;
+    const index = pokemons.findIndex(p => p.id === id);
+    if(nome) pokemons[index].nome = nome;
+    if(tipo) pokemons[index].tipo = tipo;
+    res.status(200).json(pokemons[index]);
+});
+
+app.listen(3000, () => {
+    console.log("Servidor Executando")
+});
